@@ -1,0 +1,140 @@
+<html>
+
+<head>
+    <style>
+        span {
+            margin-bottom: 8px;
+            font-size: smaller;
+            color: red;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            background-color: burlywood;
+        }
+
+        #maindiv {
+            background-color: rgb(238, 216, 189);
+            border-radius: 20px;
+            width: 500px;
+            height: 500px;
+            display: grid;
+            justify-content: center;
+
+            /* align-items: center; */
+        }
+    </style>
+</head>
+
+<body>
+    <form id="form">
+        <div id="maindiv">
+            <!-- <div style="justify-content: center;display: flex;">
+                     <h2>Register</h2>
+                </div> -->
+
+            <h2>Register</h2>
+            <label>Enter First Name</label>
+            <input type="text" name="firstname"><br>
+            <span id="fnerror"></span><br>
+            <label>Enter Last Name</label>
+            <input type="text" name="lastname"><br>
+            <span id="lnerror"></span><br>
+            <label>Enter Email</label>
+            <input type="text" name="email">
+            <span id="emailerror"></span><br>
+            <label>Enter Password</label>
+            <input type="password" name="password"><br>
+            <span id="mainpasserror"></span><br>
+            <label>Enter Confirm Password</label>
+            <input type="password" name="confirmpassword"><br>
+            <span id="confirmpasserror"></span><br>
+            <label>Enter Captcha</label><br>
+            <input type="text" name="captcha"><br>
+            <span id="captchaerror"></span>
+            <label id="captcha"><%-captcha%></label>
+            <input type="submit" value="submit">
+
+        </div>
+
+    </form>
+    <script>
+
+        const form = document.getElementById("form");
+        function validation() {
+            const mainpass = document.forms["form"]["password"].value;
+            const confirmpass = document.forms["form"]["confirmpassword"].value;
+            const firstname = document.forms["form"]["firstname"].value;
+            const lastname = document.forms["form"]["lastname"].value;
+            const email = document.forms["form"]["email"].value;
+
+            if (email == "") {
+                document.getElementById("emailerror").innerText = "email is required!";
+                return false;
+            }
+
+            if (mainpass === confirmpass) {
+                return true;
+            } else {
+                document.getElementById("confirmpasserror").innerText = "must be match with password!";
+                return false;
+            }
+
+        }
+
+         function removespantxt(){
+                document.getElementById("fnerror").innerText="";
+                document.getElementById("lnerror").innerText="";
+                document.getElementById("emailerror").innerText="";
+                document.getElementById("mainpasserror").innerText="";
+                document.getElementById("captchaerror").innerText="";
+                document.getElementById("confirmpasserror").innerText="";
+            }
+        form.addEventListener('submit', async (event) => {
+
+            event.preventDefault();
+           removespantxt();
+            const check = validation();
+            if (check) {
+                const data = Object.fromEntries(new FormData(form));
+                const response = await fetch("/insertuser", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+                const responsedata = await response.json();
+
+                if (response.status === 200) {
+                    window.location.href = "/";
+                }
+                if (response.status === 400) {
+                    window.alert(responsedata.message);
+                }
+                if (response.status === 401 && responsedata.message == 'invalid captcha..') {
+                    document.getElementById("captcha").innerHTML = responsedata.captcha;
+                    document.getElementById("captchaerror").innerText = "invalid captcha!";
+                }
+
+                if(response.status===500){
+                    if((["First name is require!","Enter Valid first name!"]).includes(responsedata.error[0].msg)){
+        
+                            document.getElementById("fnerror").innerText=responsedata.error[0].msg;
+                    }else if((["Last Name is required!","Enter Valid Last Name!"]).includes(responsedata.error[0].msg)){
+                            document.getElementById("lnerror").innerText=responsedata.error[0].msg;
+
+                    }else if((["Email is required!","Enter valid email!"]).includes(responsedata.error[0].msg)){
+                            document.getElementById("emailerror").innerText=responsedata.error[0].msg;
+                    
+                    }else if((["Password is required!","Enter strong password!"]).includes(responsedata.error[0].msg)){
+                            document.getElementById("mainpasserror").innerText=responsedata.error[0].msg;
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

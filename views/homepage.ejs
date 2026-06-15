@@ -1,0 +1,214 @@
+<html>
+
+<head>
+  <style>
+    table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+    th,
+    td {
+      text-align: left;
+      padding: 8px;
+    }
+
+    tr:nth-child(even) {
+      background-color: #e7eed6;
+    }
+
+    body {
+      height: 100%;
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    #container {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+    }
+
+    #sidebar {
+      width: 15%;
+      background-color: black;
+      color: black;
+      padding: 8px;
+      border-top-right-radius: 50px;
+    }
+
+    #main {
+      width: 85%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #topbar {
+      background-color: gray;
+      text-align: right;
+      padding: 10px;
+    }
+
+    #content {
+      flex: 1;
+      background-color: aliceblue;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    menu {
+      background-color: white;
+      border-radius: 3px;
+      height: 30px;
+      padding: 2px;
+      margin-bottom: 5px;
+      color: black;
+    }
+
+    a {
+      color: white;
+    }
+  </style>
+</head>
+
+<body style="display: flex;height: 100%;">
+  
+  <div id="container">
+    <div id="sidebar">
+      <h5 style="color: white;">Menu</h5>
+
+
+      <menu id="dashboard" onclick="commonpage()" style="background-color: gray;">Dashboard</menu>
+      <% if(role_id==1){ %>
+        <menu id="alluser" onclick="getusers()">Show All User</menu>
+        <menu id="logs" onclick="showlogs()">Show Logs</menu>
+        <% } %>
+    </div>
+
+    <div id="main">
+      <div id="topbar">
+        <a href="/logout">logout</a>
+      </div>
+      <div id="content">
+        <h1>Hello Welcome..</h1>
+      </div>
+    </div>
+  </div>
+  <!-- <h1>Hello Welcome..</h1><br>
+        <a href="/logout">logout</a> -->
+</body>
+<script>
+  async function showlogs() {
+    document.getElementById("dashboard").style.backgroundColor = "white";
+    document.getElementById("alluser").style.backgroundColor = "white";
+    document.getElementById("logs").style.backgroundColor = "grey";
+    const content = document.getElementById("content");
+    content.innerHTML = "";
+
+    const response = await fetch('/getlogs');
+    const responsedata = await response.json();
+
+    const maintable = document.createElement("table");
+
+    const headtr = document.createElement("tr");
+    const ipth = document.createElement("th");
+    const methodth = document.createElement("th");
+    const urlth = document.createElement("th");
+    const statusth=document.createElement("th");
+    const timestampth = document.createElement("th");
+
+    ipth.textContent = "IP Address";
+    methodth.textContent = "Request Method";
+    urlth.textContent = "Request Url";
+    statusth.textContent="Status";
+    timestampth.textContent = "Time";
+
+    headtr.appendChild(ipth);
+    headtr.appendChild(methodth);
+    headtr.appendChild(statusth);
+    headtr.appendChild(urlth);
+    headtr.appendChild(timestampth);
+    maintable.appendChild(headtr);
+    responsedata.logdata.forEach(data => {
+      const tr = document.createElement("tr");
+      const iptd = document.createElement("td");
+      iptd.innerText = data.message.ip;
+      const methodtd = document.createElement("td");
+      methodtd.innerText = data.message.method;
+      const statustd = document.createElement("td");
+      statustd.innerText = data.message.status;
+      const urltd = document.createElement("td");
+      urltd.innerText = data.message.url;
+      const timestamptd = document.createElement("td");
+      timestamptd.innerText = new Date(data.timestamp).toLocaleString();
+      tr.appendChild(iptd);
+      tr.appendChild(methodtd);
+      tr.appendChild(statustd);
+      tr.appendChild(urltd);
+      tr.appendChild(timestamptd);
+      maintable.appendChild(tr);
+    });
+    content.appendChild(maintable);
+
+
+
+
+  }
+  function commonpage(e) {
+    document.getElementById("dashboard").style.backgroundColor = "grey";
+    document.getElementById("alluser").style.backgroundColor = "white";
+    document.getElementById("logs").style.backgroundColor = "white";
+    const content = document.getElementById("content");
+    content.innerHTML = "";
+    const h1 = document.createElement("h1");
+    h1.innerText = "Hello Welcome..";
+    content.appendChild(h1);
+
+  }
+  async function getusers() {
+    document.getElementById("dashboard").style.backgroundColor = "white";
+    document.getElementById("alluser").style.backgroundColor = "grey";
+    document.getElementById("logs").style.backgroundColor = "white";
+    const content = document.getElementById("content");
+    content.innerHTML = "";
+
+    const response = await fetch('/getuser', {
+      method: 'GET'
+    });
+    const responsedata = await response.json();
+    const maintable = document.createElement("table");
+
+    const headtr = document.createElement("tr");
+    const fnameth = document.createElement("th");
+
+    const lnameth = document.createElement("th");
+
+    const emailth = document.createElement("th");
+
+    fnameth.textContent = "First Name";
+    lnameth.textContent = "Last Name";
+    emailth.textContent = "Email";
+    headtr.appendChild(fnameth);
+    headtr.appendChild(lnameth);
+    headtr.appendChild(emailth);
+    maintable.appendChild(headtr);
+    content.appendChild(maintable);
+
+
+
+    responsedata.result.forEach(data => {
+      const tr = document.createElement("tr");
+      const fnametd = document.createElement("td");
+      fnametd.innerText = data.first_name;
+      const lnametd = document.createElement("td");
+      lnametd.innerText = data.last_name;
+      const emailtd = document.createElement("td");
+      emailtd.innerText = data.user_email;
+      tr.appendChild(fnametd);
+      tr.appendChild(lnametd);
+      tr.appendChild(emailtd);
+      maintable.appendChild(tr);
+    });
+  }
+</script>
+
+</html>
